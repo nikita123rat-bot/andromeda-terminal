@@ -1,0 +1,57 @@
+name: Refresh Andromeda Terminal
+
+on:
+  schedule:
+    - cron: '17 22 * * *'   # every night 22:17 UTC (23:17 Berlin in winter, 00:17 in summer)
+  workflow_dispatch: {}      # "Run workflow" button for a manual refresh
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Build page
+        shell: bash   # bash -eo pipefail, so a failed build is not hidden by tee
+        run: |
+          # The published page carries the COT Signals record of issued calls; the build continues it.
+          cp index.html previous.html
+          python update.py . | tee build.log || { echo "First attempt failed, retrying in 2 minutes"; sleep 120; python update.py . | tee build.log; }
+          grep -q '^OK' build.log
+
+      - name: Check page
+        run: python check_page.py seasonality.html
+
+      - name: Publish
+        run: |
+          mv seasonality.html index.html
+          rm -f previous.html
+          git config user.name  "andromeda-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git commit -m "Data refresh $(date -u +%F): $(grep '^OK' build.log | cut -c1-160)"
+          git push
+
+      - name: Warn if COT Signals could not be refreshed
+        if: success()
+        run: |
+          if grep -q 'WARN cotsig' build.log; then
+            echo "::warning::COT Signals tab not refreshed (shows last good signals): $(grep -o 'WARN cotsig[^b]*' build.log)"
+          fi
