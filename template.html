@@ -936,6 +936,8 @@ a{color:#58a6ff}
 .csctl .btn{padding:5px 10px!important;font-size:11.5px!important}
 .csdiv{width:1px;height:18px;background:var(--line)}
 .cswk{font:500 11.5px var(--f-mono);color:#c9d1d9}
+.csdates{display:inline-flex;align-items:center;gap:10px}.csctl input[type=date]{font:500 12px var(--f-mono)!important;padding:4px 6px!important;color-scheme:dark}
+.cst tr.uf td{opacity:.5}
 .cstblw{overflow-x:auto;max-height:520px;overflow-y:auto}
 .cst{width:100%;border-collapse:collapse;font-size:12px}
 .cst th{position:sticky;top:0;z-index:1;text-align:right;padding:7px 10px;font-size:10.5px;border-bottom:1px solid var(--line);white-space:nowrap;cursor:default}
@@ -1104,15 +1106,16 @@ document.documentElement.classList.add('az-intro');run(el,false);
       <section id="sx" class="sxwrap">
         <div class="sxhero"><div><div class="sxk">Saisonalitäts-Analyse</div><h2 class="sxh">Saisonalität</h2></div></div>
         <section class="panel" id="cs">
-          <div class="sxph"><span class="sxt">COT × Saisonalität <span class="qi" title="Für jedes der 28 Paare: Die COT-Quelle gibt die Richtung vor, dann wird das stärkste saisonale Fenster in genau dieser Richtung gesucht, das in der gewählten Woche aktiv ist (diese oder nächste Woche). Klick auf eine Zeile lädt Paar und Fenster in den Chart darunter.">?</span></span><span class="sxsub" id="csInfo"></span></div>
+          <div class="sxph"><span class="sxt">COT × Saisonalität <span class="qi" title="Für jedes der 28 Paare: Die COT-Quelle gibt die Richtung vor, dann wird das stärkste saisonale Fenster in genau dieser Richtung gesucht, das im gewählten Zeitraum aktiv ist (diese Woche, nächste Woche oder ein eigener Zeitraum). Mit „Eigenes Fenster“ legst du Start und Ende selbst fest und siehst für jedes Paar die Werte genau dieses Fensters. Klick auf eine Zeile lädt Paar und Fenster in den Chart darunter.">?</span></span><span class="sxsub" id="csInfo"></span></div>
           <div class="csctl">
             <label>COT-Quelle <select id="csSrc"><option value="leg">Legacy · Commercials vs Kleinanleger</option><option value="sg">COT-Modell · Score</option><option value="tff">TFF · Händlerbanken</option><option value="both">TFF + Legacy (beide gleich)</option></select></label>
             <label id="csSpW">Abstand ≥ <input id="csSp" type="number" min="5" max="100" step="5"></label>
             <label id="csTxW">Extrem ≥ <input id="csTx" type="number" min="55" max="100" step="5"></label>
             <label id="csGpW">Score-Abstand ≥ <input id="csGp" type="number" min="0" max="3" step="0.1"></label>
             <span class="csdiv"></span>
-            <label>Fenster <select id="csWhen"><option value="wk0">aktiv diese Woche</option><option value="wk1">aktiv nächste Woche</option></select> <span class="cswk" id="csWk"></span></label>
-            <label>Länge <input id="csMin" type="number" min="2" max="90" step="1"> bis <input id="csMax" type="number" min="2" max="120" step="1"> T</label>
+            <label>Fenster <select id="csWhen"><option value="wk0">aktiv diese Woche</option><option value="wk1">aktiv nächste Woche</option><option value="rng">aktiv im Zeitraum …</option><option value="fix">eigenes Fenster (Start – Ende)</option></select> <span class="cswk" id="csWk"></span></label>
+            <span class="csdates" id="csDates" hidden><label id="csFromL">Start <input type="date" id="csFrom" aria-label="Start"></label><label id="csToL">Ende <input type="date" id="csTo" aria-label="Ende"></label></span>
+            <label id="csLenW">Länge <input id="csMin" type="number" min="2" max="90" step="1"> bis <input id="csMax" type="number" min="2" max="120" step="1"> T</label>
             <label>Jahre <select id="csL"><option value="10">10</option><option value="15">15</option><option value="20">20</option><option value="25">25</option></select></label>
             <label>Winrate ≥ <input id="csW" type="number" min="50" max="100" step="5"> %</label>
             <label>Sharpe ≥ <input id="csSh" type="number" min="0" max="5" step="0.1"></label>
@@ -2632,19 +2635,26 @@ function applyMode(){const sm=!!st.simple;
 }
 document.querySelectorAll('.modeT button').forEach(b=>b.onclick=()=>{st.simple=b.dataset.k==='1';applyMode();persist();if(st.tab==='cot')renderCotView();else schedule()});
 /* ================= COT x SAISONALITÄT: COT sets the side, then the strongest seasonal window in that direction ================= */
-const CSDEF={src:'leg',sp:60,tx:80,gp:0.5,when:'wk1',min:3,max:30,L:20,w:65,sh:1,rk:'win',all:false};
-st.cs=Object.assign({},CSDEF,st.cs||{});const CS=st.cs;if(!['wk0','wk1'].includes(CS.when))CS.when='wk1';
+const CSDEF={src:'leg',sp:60,tx:80,gp:0.5,when:'wk1',min:3,max:30,L:20,w:65,sh:1,rk:'win',all:false,f:null,t:null};
+st.cs=Object.assign({},CSDEF,st.cs||{});const CS=st.cs;if(!['wk0','wk1','rng','fix'].includes(CS.when))CS.when='wk1';
+{const ok=v=>Number.isInteger(v)&&v>=0&&v<365;if(!ok(CS.f))CS.f=(TODAY+1)%365;if(!ok(CS.t)||CS.t===CS.f)CS.t=(CS.f+14)%365}
+const csCustom=()=>CS.when==='rng'||CS.when==='fix';
 {const num=(k,lo,hi)=>{const v=+CS[k];CS[k]=isFinite(v)?Math.max(lo,Math.min(hi,v)):CSDEF[k]};num('sp',5,100);num('tx',55,100);num('gp',0,3);num('min',2,90);num('max',2,120);num('w',50,100);num('sh',0,5);
   if(!['leg','sg','tff','both'].includes(CS.src))CS.src='leg';if(!['win','sh','avg','len'].includes(CS.rk))CS.rk='win';if(![10,15,20,25].includes(+CS.L))CS.L=20;CS.L=+CS.L;CS.all=!!CS.all}
 /* trading week Mon–Fri as day-of-year (may run past 364 or below 0) */
-function csWeek(){const dow=(now.getDay()+6)%7,w0=TODAY-dow+(CS.when==='wk1'?7:0);return [w0,w0+4]}
+/* custom range: Start..Ende as day-of-year; a range that ended more than 30 days ago means its next occurrence */
+function csWeek(){if(csCustom()){let w0=CS.f,len=((CS.t-CS.f)%365+365)%365||1,w1=w0+len;if(w1<TODAY-30){w0+=365;w1+=365}return [w0,w1]}
+  const dow=(now.getDay()+6)%7,w0=TODAY-dow+(CS.when==='wk1'?7:0);return [w0,w0+4]}
+/* fixed window: entry at the close on Start, exit at the close on Ende */
+function csFix(id,dir){const [W0,W1]=csWeek(),len=W1-W0,a=W0,ss=((a+1)%365+365)%365,ee=ss+len-1;const yrs=yearsFor(ss,ee,CS.L);if(yrs.length<Math.min(CS.L,8))return null;
+  const q=quick(S[id],ss,ee,yrs,dir);return {s:ss,e:ee,len,a,win:q.win,w:q.w,n:q.n,avg:q.avg,sh:q.sharpe,ok:q.win*100>=CS.w&&q.sharpe>=CS.sh}}
 function csDir(id){const b=id.slice(0,3),q=id.slice(3);
   if(CS.src==='sg'){const g=sgGap(id);if(g==null)return {dir:0,txt:'kein Score'};const M=SG.markets,f=c=>(M[c].now.score>0?'+':'')+M[c].now.score.toFixed(2).replace('.',',');
     return {dir:g>=CS.gp?1:g<=-CS.gp?-1:0,txt:`<b>${b}</b> ${f(b)} · <b>${q}</b> ${f(q)} · Abstand ${(g>0?'+':'')+g.toFixed(2).replace('.',',')}`}}
   const xb=curBias(CS.src,b),xq=curBias(CS.src,q),lab=x=>x.conf?'Konflikt':x.k==='bull'?'Long':x.k==='bear'?'Short':'neutral',r0=v=>isFinite(v)?Math.round(v):'–';
   const v=x=>CS.src==='leg'?` (${r0(x.ci)}/${r0(x.ri)})`:CS.src==='tff'?` (${r0(x.a)}/${r0(x.b)})`:'';
   return {dir:pairDir(xb.k,xq.k),txt:`<b>${b}</b> ${lab(xb)}${v(xb)} · <b>${q}</b> ${lab(xq)}${v(xq)}`}}
-function csBest(id,dir){const X=S[id],res=[];const mn=Math.max(2,Math.min(CS.min,CS.max)),mx=Math.max(CS.min,CS.max),[W0,W1]=csWeek();
+function csBest(id,dir){if(CS.when==='fix')return csFix(id,dir);const X=S[id],res=[];const mn=Math.max(2,Math.min(CS.min,CS.max)),mx=Math.max(CS.min,CS.max),[W0,W1]=csWeek();
   for(let len=mn;len<=mx;len++){const a0=W0-len,a1=W1-1; // entry close before Friday, exit on or after Monday
     for(let a=a0;a<=a1;a++){const s=a+1,e=a+len,ss=((s%365)+365)%365,ee=ss+len-1;
       const yrs=yearsFor(ss,ee,CS.L);if(yrs.length<Math.min(CS.L,8))continue;const q=quick(X,ss,ee,yrs,dir);
@@ -2653,27 +2663,32 @@ function csBest(id,dir){const X=S[id],res=[];const mn=Math.max(2,Math.min(CS.min
 let csRows=[],csT=null;
 function csScan(){const t0=performance.now(),rows=[];
   for(const id of PAIRS){const c=csDir(id);if(!c.dir&&!CS.all)continue;const dirs=c.dir?[c.dir]:[1,-1];let best=null,bd=0;
-    for(const d of dirs){const o=csBest(id,d);if(o&&(!best||o.win>best.win||(o.win===best.win&&o.sh>best.sh))){best=o;bd=d}}
+    for(const d of dirs){const o=csBest(id,d);if(o&&(!best||(!!o.ok-!!best.ok)>0||(o.ok===best.ok&&(o.win>best.win||(o.win===best.win&&o.sh>best.sh))))){best=o;bd=d}}
     rows.push({id,cot:c,dir:best?bd:c.dir,best})}
   const k={win:o=>o.win*1e3+o.sh,sh:o=>o.sh,avg:o=>o.avg,len:o=>o.len*10+o.win}[CS.rk];
-  rows.sort((x,y)=>(!!y.best-!!x.best)||(y.best&&x.best?k(y.best)-k(x.best):0)||x.id.localeCompare(y.id));csRows=rows;
-  $('csInfo').textContent=`${rows.filter(r=>r.best).length} Treffer · ${PAIRS.filter(id=>csDir(id).dir).length} von 28 Paaren mit COT-Signal · ${Math.round(performance.now()-t0)} ms`;renderCs()}
+  const okf=r=>!!r.best&&r.best.ok!==false;rows.sort((x,y)=>(!!y.best-!!x.best)||(okf(y)-okf(x))||(y.best&&x.best?k(y.best)-k(x.best):0)||x.id.localeCompare(y.id));csRows=rows;
+  $('csInfo').textContent=`${rows.filter(okf).length} Treffer · ${PAIRS.filter(id=>csDir(id).dir).length} von 28 Paaren mit COT-Signal · ${Math.round(performance.now()-t0)} ms`;renderCs()}
 function renderCs(){const T=TODAY,dm=x=>{const [m,d]=dmo(x);return String(d).padStart(2,'0')+'.'+String(m+1).padStart(2,'0')+'.'};
   const tb=csRows.map(r=>{const b=r.best,dl=r.dir>0?'L':r.dir<0?'S':'N',dt=r.dir>0?'Long':r.dir<0?'Short':'–',cotDir=r.cot.dir?'':' <span style="color:#5c6675">(nur Saison)</span>';
     if(!b)return `<tr class="nw"><td class="l pr">${r.id.slice(0,3)}/${r.id.slice(3)}</td><td class="l"><span class="dr ${dl}">${dt}</span></td><td class="l cb">${r.cot.txt}</td><td class="l" colspan="7">kein Fenster erfüllt die Filter</td></tr>`;
-    const run=b.a<=T,st_=b.a+b.len<T?`<span class="st" style="color:var(--faint)">beendet</span>`:run?`<span class="st run">läuft · Tag ${T-b.a} von ${b.len}</span>`:`<span class="st soon">startet in ${b.a-T} T</span>`,on=st.pair===r.id&&st.s===b.s&&st.e===b.e;
-    return `<tr data-id="${r.id}" data-s="${b.s}" data-e="${b.e}" data-d="${r.dir}" class="${on?'on':''}"><td class="l pr">${r.id.slice(0,3)}/${r.id.slice(3)}</td><td class="l"><span class="dr ${dl}">${dt}</span>${cotDir}</td><td class="l cb">${r.cot.txt}</td><td class="l">${dm(b.a)} – ${dm(b.e)}</td><td>${b.len}</td><td class="l">${st_}</td><td class="g">${Math.round(b.win*100)} % <span style="color:#5c6675">${b.w}/${b.n}</span></td><td class="${b.avg>0?'g':'r'}">${sxPctDE(b.avg)}</td><td>${b.sh.toFixed(2).replace('.',',')}</td><td>${b.n}</td></tr>`}).join('');
+    const run=b.a<=T,st_=b.a+b.len<T?`<span class="st" style="color:var(--faint)">beendet</span>`:run?`<span class="st run">läuft · Tag ${T-b.a} von ${b.len}</span>`:`<span class="st soon">startet in ${b.a-T} T</span>`,on=st.pair===r.id&&st.s===b.s&&st.e===b.e,uf=b.ok===false;
+    return `<tr data-id="${r.id}" data-s="${b.s}" data-e="${b.e}" data-d="${r.dir}" class="${on?'on':''}${uf?' uf':''}" ${uf?'title="Erfüllt Winrate- oder Sharpe-Filter nicht"':''}><td class="l pr">${r.id.slice(0,3)}/${r.id.slice(3)}</td><td class="l"><span class="dr ${dl}">${dt}</span>${cotDir}</td><td class="l cb">${r.cot.txt}</td><td class="l">${dm(b.a)} – ${dm(b.e)}</td><td>${b.len}</td><td class="l">${st_}</td><td class="${b.win>=0.5?'g':'r'}">${Math.round(b.win*100)} % <span style="color:#5c6675">${b.w}/${b.n}</span></td><td class="${b.avg>0?'g':'r'}">${sxPctDE(b.avg)}</td><td>${b.sh.toFixed(2).replace('.',',')}</td><td>${b.n}</td></tr>`}).join('');
   $('csT').innerHTML=`<thead><tr><th class="l">Paar</th><th class="l">Richtung</th><th class="l">COT · Basis · Quote</th><th class="l">Fenster</th><th>Tage</th><th class="l">Status</th><th>Winrate</th><th>Ø Rendite</th><th>Sharpe</th><th>Jahre</th></tr></thead><tbody>${tb||'<tr class="nw"><td class="l" colspan="10">Kein Paar mit COT-Signal. Quelle oder Schwellen ändern.</td></tr>'}</tbody>`;
   $('csT').querySelectorAll('tbody tr[data-id]').forEach(tr=>tr.onclick=()=>{st.pair=tr.dataset.id;st.dir=+tr.dataset.d;try{history.replaceState(null,'','#'+st.pair)}catch(e){}SX.L=CS.L;setWin(+tr.dataset.s,+tr.dataset.e);setTimeout(()=>$('sxCv').scrollIntoView({behavior:'smooth',block:'center'}),60)});
   const srcTxt={leg:`Legacy-Bericht, ½ Jahr: Long, wenn der Commercials-Index mindestens ${CS.sp} Punkte über dem Kleinanleger-Index liegt, Short bei ${CS.sp} darunter.`,tff:`TFF-Händlerbanken: Long, wenn der Index über ½ Jahr oder 3 Jahre ≥ ${CS.tx} ist, Short bei ≤ ${100-CS.tx}; je eins an jedem Extrem = Konflikt.`,both:`TFF-Händlerbanken (≥ ${CS.tx}) und Legacy (Abstand ≥ ${CS.sp}) müssen dieselbe Richtung geben.`,sg:`Score des COT-Modells (Commercials, Spekulanten, Hedgefonds, Asset Manager, 52-Wochen-Trend und -Spanne; wöchentlich neu berechnet): Long, wenn Basis minus Quote ≥ ${String(CS.gp).replace('.',',')}, Short bei ≤ −${String(CS.gp).replace('.',',')}.`}[CS.src];
-  $('csFoot').innerHTML=`<b>Richtung:</b> ${srcTxt}${CS.src!=='sg'?' Paar-Regel: eine klare Seite reicht (Long + neutral = Long, Long + Long = kein Signal).':''} <b>Fenster:</b> Einstieg zum Schluss am ersten Tag, Ausstieg zum Schluss am letzten Tag, über die letzten ${CS.L} Jahre; ${CS.when==='wk0'?'aktiv diese Woche':'aktiv nächste Woche'} = das Fenster läuft an mindestens einem Handelstag dieser Woche (bereits gestartet oder startet in der Woche); gezeigt wird je Paar das beste Fenster in COT-Richtung mit Winrate ≥ ${CS.w} % und Sharpe ≥ ${String(CS.sh).replace('.',',')}. Viele Fenster werden durchsucht, das beste sieht deshalb besser aus, als es künftig sein wird.`}
-function csSync(){$('csSrc').value=CS.src;$('csSp').value=CS.sp;$('csTx').value=CS.tx;$('csGp').value=CS.gp;$('csWhen').value=CS.when;{const [w0,w1]=csWeek(),f=x=>{const [m,d]=dmo(x);return String(d).padStart(2,'0')+'.'+String(m+1).padStart(2,'0')+'.'};$('csWk').textContent=f(w0)+' – '+f(w1)}$('csMin').value=CS.min;$('csMax').value=CS.max;$('csL').value=String(CS.L);$('csW').value=CS.w;$('csSh').value=CS.sh;$('csRk').value=CS.rk;$('csAll').checked=CS.all;
+  $('csFoot').innerHTML=`<b>Richtung:</b> ${srcTxt}${CS.src!=='sg'?' Paar-Regel: eine klare Seite reicht (Long + neutral = Long, Long + Long = kein Signal).':''} <b>Fenster:</b> Einstieg zum Schluss am ersten Tag, Ausstieg zum Schluss am letzten Tag, über die letzten ${CS.L} Jahre; ${CS.when==='fix'?`eigenes Fenster ${csRngTxt()} = für jedes Paar genau dieses Fenster in COT-Richtung; Paare unter Winrate ${CS.w} % oder Sharpe ${String(CS.sh).replace('.',',')} sind abgeblendet. Hier wird nichts durchsucht, die Werte sind deshalb nicht durch Auswahl geschönt.`:`${CS.when==='wk0'?'aktiv diese Woche = das Fenster läuft an mindestens einem Handelstag dieser Woche':CS.when==='wk1'?'aktiv nächste Woche = das Fenster läuft an mindestens einem Handelstag nächster Woche':`aktiv im Zeitraum ${csRngTxt()} = das Fenster läuft an mindestens einem Tag in diesem Zeitraum`} (bereits gestartet oder startet darin); gezeigt wird je Paar das beste Fenster in COT-Richtung mit Winrate ≥ ${CS.w} % und Sharpe ≥ ${String(CS.sh).replace('.',',')}. Viele Fenster werden durchsucht, das beste sieht deshalb besser aus, als es künftig sein wird.`}`}
+function csRngTxt(){const [w0,w1]=csWeek(),f=x=>{const [m,d]=dmo(x);return String(d).padStart(2,'0')+'.'+String(m+1).padStart(2,'0')+'.'};return f(w0)+' – '+f(w1)+' ('+(w1-w0)+' T)'}
+function csSync(){$('csSrc').value=CS.src;$('csSp').value=CS.sp;$('csTx').value=CS.tx;$('csGp').value=CS.gp;$('csWhen').value=CS.when;{const [w0,w1]=csWeek(),f=x=>{const [m,d]=dmo(x);return String(d).padStart(2,'0')+'.'+String(m+1).padStart(2,'0')+'.'},cu=csCustom(),y0=now.getFullYear(),yr=x=>y0+Math.floor(x/365);
+    $('csWk').textContent=cu?`${w1-w0} T`:f(w0)+' – '+f(w1);$('csDates').hidden=!cu;$('csLenW').hidden=CS.when==='fix';
+    if(cu){$('csFrom').value=sxIso(((w0%365)+365)%365,yr(w0));$('csTo').value=sxIso(((w1%365)+365)%365,yr(w1));$('csFromL').firstChild.textContent=CS.when==='fix'?'Start ':'Von ';$('csToL').firstChild.textContent=CS.when==='fix'?'Ende ':'Bis '}}$('csMin').value=CS.min;$('csMax').value=CS.max;$('csL').value=String(CS.L);$('csW').value=CS.w;$('csSh').value=CS.sh;$('csRk').value=CS.rk;$('csAll').checked=CS.all;
   $('csSpW').hidden=!['leg','both'].includes(CS.src);$('csTxW').hidden=!['tff','both'].includes(CS.src);$('csGpW').hidden=CS.src!=='sg'}
 function csGo(){LG.sp=CS.sp;st.tbX=CS.tx;csSync();persist();clearTimeout(csT);csT=setTimeout(csScan,120)}
 const csNum=(id,k,lo,hi)=>$(id).addEventListener('change',e=>{let v=parseFloat(String(e.target.value).replace(',','.'));if(!isFinite(v))v=CSDEF[k];CS[k]=Math.max(lo,Math.min(hi,v));csGo()});
 csNum('csSp','sp',5,100);csNum('csTx','tx',55,100);csNum('csGp','gp',0,3);csNum('csMin','min',2,90);csNum('csMax','max',2,120);csNum('csW','w',50,100);csNum('csSh','sh',0,5);
 $('csSrc').onchange=e=>{CS.src=e.target.value;csGo()};$('csWhen').onchange=e=>{CS.when=e.target.value;csGo()};$('csL').onchange=e=>{CS.L=+e.target.value;csGo()};$('csRk').onchange=e=>{CS.rk=e.target.value;csGo()};$('csAll').onchange=e=>{CS.all=e.target.checked;csGo()};
-$('csReset').onclick=()=>{Object.assign(CS,CSDEF);csGo()};
+$('csReset').onclick=()=>{Object.assign(CS,CSDEF,{f:(TODAY+1)%365,t:(TODAY+15)%365});csGo()};
+$('csFrom').onchange=e=>{const d=sxDoy(e.target.value);if(d==null)return;const len=((CS.t-CS.f)%365+365)%365||14;CS.f=d;CS.t=(d+len)%365;csGo()};
+$('csTo').onchange=e=>{const d=sxDoy(e.target.value);if(d==null)return;CS.t=d===CS.f?(d+1)%365:d;csGo()};
 let csDone=false;function csEnsure(){if(!csDone){csDone=true;csSync();(window.requestIdleCallback||setTimeout)(csScan,{timeout:300})}else renderCs()}
 /* ---------- status bar: sessions, data dates, clock ---------- */
 (function(){const SES=[['SYD','Australia/Sydney',8,17],['TOK','Asia/Tokyo',9,18],['LDN','Europe/London',8,17],['NYC','America/New_York',8,17]];
