@@ -868,6 +868,26 @@ a{color:#58a6ff}
 .cxsub{font:500 11px/1.3 var(--f-mono)!important}
 .cxtv{border:1px solid var(--line)!important;background:#11161d!important;color:#c9d1d9!important;padding:6px 10px!important;font:600 11.5px/1 var(--f-display)!important}
 .cxtv:hover{border-color:#2f81f7!important;color:#fff!important}
+/* COT tiles v2: commercials minus retail index difference, 6M and 36M */
+.cxt.cxd{gap:7px!important;padding:9px 10px 8px!important}
+.cxt.cxd.lng{border-color:rgba(38,166,154,.75)!important}.cxt.cxd.sht{border-color:rgba(239,83,80,.75)!important}
+.cxt.cxd.on{border-color:#2f81f7!important}
+.cxt.cxd .tp{align-items:center}
+.cxt.cxd .bias{margin-left:0;font-size:10px!important;padding:2px 6px}
+.cxdr{display:grid;grid-template-columns:30px minmax(0,1fr) 38px;align-items:center;gap:6px}
+.cxdr .dl{font:600 10.5px/1 var(--f-mono);color:var(--muted);letter-spacing:.04em}
+.cxdr .dv{font:600 15px/1 var(--f-mono);color:#e6edf3;text-align:right}
+.cxdr.m .dv{font-size:13px;color:#c9d1d9}
+.cxdr .dv.lng{color:#3fc1b4}.cxdr .dv.sht{color:#ff7a77}
+.cxdb{position:relative;height:12px;background:#0a0e13;box-shadow:inset 0 0 0 1px #222b36}
+.cxdb .z{position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:#8b95a5}
+.cxdb .t{position:absolute;top:0;bottom:0;width:1px;background:rgba(201,162,39,.55)}
+.cxdb .f{position:absolute;top:2px;bottom:2px;background:#5c6675}
+.cxdb .f.lng{background:#26a69a}.cxdb .f.sht{background:#ef5350}
+.cxdr.m .cxdb{height:8px}.cxdr.m .cxdb .f{top:1px;bottom:1px}
+.cxhd .spctl{display:inline-flex;align-items:center;gap:5px}.cxhd .spctl input{width:52px}
+.cxkey .k6{background:#1d9ed8!important}.cxkey .k36{background:#b8921c!important}
+.cxkey .kg{background:#26a69a!important}.cxkey .kr{background:#ef5350!important}
 .kbdh kbd{border-color:var(--line)!important;background:#0b0f14!important}
 .cxlg{font-size:11.5px!important;color:#aeb7c4!important;padding:7px 12px 0!important}
 .cxlg i{height:2px!important;width:12px!important}.cxlg i.sq{height:9px!important;width:9px!important;border-radius:1px!important}
@@ -1228,15 +1248,15 @@ document.documentElement.classList.add('az-intro');run(el,false);
       <div class="sxhero"><div><div class="sxk">COT-Analyse · CFTC</div><h2 class="sxh">Positionierung</h2></div><span class="mono" id="cxDate" style="font-size:12px;color:var(--muted)"></span></div>
       <section class="cxtop" id="cxTop">
         <div class="cxtiles" id="cxTiles" role="group" aria-label="Währungen"></div>
-        <div class="cxkey"><span><i class="kg"></i>Pegel = COT-Index Commercials (Absicherer und Banken), 0–100 <span class="qi" title="Wo die Netto-Position der Commercials in ihrer Spanne der letzten 26 Wochen liegt: 100 = so long wie nie im halben Jahr, 0 = so short wie nie.">?</span></span><span><i class="kr"></i>Roter Strich = Kleinanleger-Index</span></div>
-        <div class="cxkey"><span><i class="ke"></i>Gelb = Extrem (≤ 20 oder ≥ 80) · <b class="ko">⇄</b> Gegensatz = Commercials und Kleinanleger gegenseitig im Extrem</span></div>
+        <div class="cxkey"><span>Differenz = COT-Index Commercials minus COT-Index Kleinanleger, in Punkten (−100 bis +100) <span class="qi" title="Beide Indizes zeigen, wo die Netto-Position der Gruppe in ihrer Spanne liegt (0 = so short wie nie, 100 = so long wie nie). 6M = Spanne der letzten 26 Wochen (Standard), 36M = Spanne der letzten 156 Wochen. Die Differenz ist positiv, wenn die Commercials relativ zu ihrer Spanne longer sind als die Kleinanleger.">?</span></span><span><i class="k6"></i>6M (26 Wochen)</span><span><i class="k36"></i>36M (156 Wochen)</span></div>
+        <div class="cxkey"><span><i class="kg"></i><b>≥ +<span class="cxspv">60</span></b> Long</span><span><i class="kr"></i><b>≤ −<span class="cxspv">60</span></b> Short</span><span>Schwelle oben am Chart änderbar (gilt auch für COT × Saisonalität)</span></div>
       </section>
       <div class="cxgrid">
         <section class="panel" id="cxMain">
           <div class="cxhd"><span class="cxttl" id="cxTtl">Netto in Kontrakten</span>
-            <span style="display:inline-flex;gap:10px;align-items:center"><a class="cxtv" id="cxTv" target="_blank" rel="noopener noreferrer"></a><span class="kbdh">Taste <kbd>T</kbd></span></span></div>
+            <span style="display:inline-flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="seg" id="cxV" role="group" aria-label="Ansicht"><button data-k="diff">Index-Differenz</button><button data-k="net">Netto-Kontrakte</button></span><span class="spctl" title="Ab wie vielen Punkten Differenz eine Währung Long (bzw. Short) ist"><span class="lbl">Schwelle</span><span class="mono">±</span><input id="cxSp" type="number" min="5" max="100" step="5" aria-label="Schwelle der Index-Differenz für Long oder Short"></span><span class="seg" id="cxR" role="group" aria-label="Zeitraum"><button data-k="52">1J</button><button data-k="104">2J</button><button data-k="260">5J</button><button data-k="520">10J</button></span><a class="cxtv" id="cxTv" target="_blank" rel="noopener noreferrer"></a><span class="kbdh">Taste <kbd>T</kbd></span></span></div>
           <div class="cxlg" id="cxLg"></div>
-          <div class="chartbox"><canvas id="cxCv" aria-label="Netto-Positionen in Kontrakten: Commercials und Kleinanleger"></canvas><div class="tip" id="cxTip" hidden></div></div>
+          <div class="chartbox"><canvas id="cxCv" aria-label="COT: Index-Differenz Commercials minus Kleinanleger oder Netto-Positionen"></canvas><div class="tip" id="cxTip" hidden></div></div>
         </section>
         <section class="panel" id="cxWho">
           <div class="cxhd" style="flex-direction:column;align-items:flex-start;gap:3px"><span class="cxttl">Wer steht wo <span class="qi" title="Netto-Positionen (Long minus Short, nur Futures) der Gruppen im CFTC-Wochenbericht. Commercials und Kleinanleger aus dem Legacy-Bericht, Händlerbanken, Hedgefonds und Asset Manager aus dem TFF-Bericht.">?</span></span><span class="cxsub" id="cxWd"></span></div>
@@ -2276,11 +2296,11 @@ function renderLeg(){
 $('legL').querySelectorAll('button').forEach(b=>b.onclick=()=>{LG.L=+b.dataset.k;renderLeg();persist()});
 $('legR').querySelectorAll('button').forEach(b=>b.onclick=()=>{LG.r=b.dataset.k==='all'?'all':+b.dataset.k;renderLeg();persist()});
 const setLegSp=v=>{v=Math.max(5,Math.min(100,Math.round(+v)));if(!isFinite(v)||v===LG.sp)return;LG.sp=v;renderCotView();persist();clearTimeout(setLegSp.t);setLegSp.t=setTimeout(()=>{if(typeof scan==='function')scan()},400)};
-for(const id of ['legSp','pbSp']){$(id).addEventListener('input',e=>{const v=+e.target.value;if(e.target.value!==''&&v>=5&&v<=100)setLegSp(v)});$(id).addEventListener('change',e=>{setLegSp(e.target.value===''?60:e.target.value);e.target.value=LG.sp})}
+for(const id of ['legSp','pbSp','cxSp']){$(id).addEventListener('input',e=>{const v=+e.target.value;if(e.target.value!==''&&v>=5&&v<=100)setLegSp(v)});$(id).addEventListener('change',e=>{setLegSp(e.target.value===''?60:e.target.value);e.target.value=LG.sp})}
 new ResizeObserver(()=>{if(st.tab==='cot')drawLeg()}).observe($('leg'));
 
 /* ================= POSITIONIERUNG: tiles · net contracts chart · who stands where (German UI) ================= */
-st.cx=Object.assign({c:'AUD',r:104},st.cx||{});const CX=st.cx;if(![52,104,156,260,520].includes(CX.r))CX.r=104;CX.L=26;if(!COT[CX.c])CX.c='EUR';
+st.cx=Object.assign({c:'AUD',r:104,v:'diff'},st.cx||{});const CX=st.cx;if(![52,104,156,260,520].includes(CX.r))CX.r=104;if(!['diff','net'].includes(CX.v))CX.v='diff';CX.L=26;if(!COT[CX.c])CX.c='EUR';
 const CXO=['USD','EUR','GBP','JPY','CHF','CAD','AUD','NZD'].filter(c=>COT[c]);
 const CXTV={EUR:['CME:6E1!','6E1!'],GBP:['CME:6B1!','6B1!'],JPY:['CME:6J1!','6J1!'],CHF:['CME:6S1!','6S1!'],CAD:['CME:6C1!','6C1!'],AUD:['CME:6A1!','6A1!'],NZD:['CME:6N1!','6N1!'],USD:['ICEUS:DX1!','DX1!']};
 const CXN={USD:'der Dollar-Index',EUR:'der Euro',GBP:'das Pfund',JPY:'der Yen',CHF:'der Franken',CAD:'der Kanada-Dollar',AUD:'der Aussie-Dollar',NZD:'der Kiwi-Dollar'};
@@ -2293,13 +2313,47 @@ const MNDE=['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','
 function cxSt(c,i){const T=COT[c],a=Math.round(legIdx(c,'c',CX.L)[i]),b=Math.round(legIdx(c,'r',CX.L)[i]);
   const ok=isFinite(a),ext=ok&&(a>=80||a<=20),opp=ok&&isFinite(b)&&((a>=80&&b<=20)||(a<=20&&b>=80));
   return {a,b,ext,opp,side:ok?(a>=80?1:a<=20?-1:0):0,against:T&&Math.sign(T.c[i])*Math.sign(T.r[i])<0}}
+/* commercials minus retail COT index difference (points, -100..+100) for a length L (26 = 6M, 156 = 36M) */
+function cxDiff(c,L,i){const a=legIdx(c,'c',L)[i],b=legIdx(c,'r',L)[i];return isFinite(a)&&isFinite(b)?Math.round(a)-Math.round(b):NaN}
+const cxDk=v=>!isFinite(v)?'':v>=LG.sp?'lng':v<=-LG.sp?'sht':'';
+function cxDRow(lab,v,cls){const k=cxDk(v),x=isFinite(v)?Math.max(-100,Math.min(100,v)):0,l=50+Math.min(0,x)/2,w=Math.abs(x)/2;
+  return `<span class="cxdr ${cls}"><span class="dl">${lab}</span><span class="cxdb"><i class="t" style="left:${50+LG.sp/2}%"></i><i class="t" style="left:${50-LG.sp/2}%"></i>${isFinite(v)?`<i class="f ${k}" style="left:${l}%;width:${Math.max(w,.6)}%"></i>`:''}<i class="z"></i></span><span class="dv ${k}">${cxS(v)}</span></span>`}
 function renderCxTiles(){const T0=COT[CXO[0]],ld=T0.d[T0.d.length-1];$('cxDate').textContent='Wochenbericht '+deDow(ld)+' '+deDate(ld);
-  $('cxTiles').innerHTML=CXO.map(c=>{const T=COT[c],i=T.d.length-1,s=cxSt(c,i),p=cxSt(c,i-4),ch=s.a-p.a;
-    const tt=`${CNAME[c]}: COT-Index Commercials ${s.a}, Kleinanleger ${s.b} (½ Jahr). Netto Commercials ${T.c[i].toLocaleString('de-DE')} Kontrakte. Veränderung des Index in 4 Wochen ${cxS(ch)}.`;
-    const fl=s.opp?'<span class="fl">⇄ Gegensatz</span>':s.ext?'<span class="fl">Extrem</span>':`<span class="ch">4W ${cxS(ch)}</span>`;
-    return `<button class="cxt ${c===CX.c?'on':''} ${s.ext?'ext':''}" data-c="${c}" aria-pressed="${c===CX.c}" title="${tt}"><span class="tp"><span class="cc">${c}</span><span class="cv2">${isFinite(s.a)?s.a:'–'}</span></span><span class="cxg" aria-hidden="true"><i class="f" style="height:${isFinite(s.a)?Math.max(s.a,3):0}%"></i><i class="m" style="bottom:80%"></i><i class="m l" style="bottom:20%"></i>${isFinite(s.b)?`<i class="r" style="bottom:${Math.min(97,Math.max(3,s.b))}%"></i>`:''}</span><span class="bt"><span>${cxK(T.c[i])}</span>${fl}</span></button>`}).join('');
+  document.querySelectorAll('.cxspv').forEach(e=>e.textContent=LG.sp);if(document.activeElement!==$('cxSp'))$('cxSp').value=LG.sp;
+  $('cxTiles').innerHTML=CXO.map(c=>{const T=COT[c],i=T.d.length-1,d6=cxDiff(c,26,i),d36=cxDiff(c,156,i),p6=cxDiff(c,26,i-4),k=cxDk(d6);
+    const a6=Math.round(legIdx(c,'c',26)[i]),b6=Math.round(legIdx(c,'r',26)[i]),a36=Math.round(legIdx(c,'c',156)[i]),b36=Math.round(legIdx(c,'r',156)[i]);
+    const bl=k==='lng'?'<span class="bias bull">Long</span>':k==='sht'?'<span class="bias bear">Short</span>':'<span class="bias">Neutral</span>';
+    const tt=`${CNAME[c]}: Commercials minus Kleinanleger. 6M: ${cxS(d6)} Punkte (Index ${a6} − ${b6}). 36M: ${cxS(d36)} Punkte (Index ${isFinite(a36)?a36:'–'} − ${isFinite(b36)?b36:'–'}). Long ab +${LG.sp}, Short ab −${LG.sp} (6M). Veränderung 6M in 4 Wochen ${cxS(d6-p6)}.`;
+    return `<button class="cxt cxd ${c===CX.c?'on':''} ${k}" data-c="${c}" aria-pressed="${c===CX.c}" title="${tt}"><span class="tp"><span class="cc">${c}</span>${bl}</span>${cxDRow('6M',d6,'')}${cxDRow('36M',d36,'m')}<span class="bt"><span>C ${isFinite(a6)?a6:'–'} · K ${isFinite(b6)?b6:'–'}</span><span class="ch">4W ${cxS(d6-p6)}</span></span></button>`}).join('');
   $('cxTiles').querySelectorAll('.cxt').forEach(b=>b.onclick=()=>{CX.c=b.dataset.c;renderCotView()})}
 let cxGeo=null;
+const CXD6='#1d9ed8',CXD36='#b8921c';
+function drawCxDiff(hk){const cv=$('cxCv');const {c,W,H}=setupCanvas(cv);if(W<10)return;
+  const C0=CX.c,T=COT[C0],d=T.d,N2=d.length,n=Math.min(N2,CX.r),i0=N2-n;
+  const padL=16,padR=58,padT=24,padB=26,pw=W-padL-padR,ph=H-padT-padB;
+  const bw=pw/n,xOf=i=>padL+(i-i0+.5)*bw,yOf=v=>padT+(100-v)/200*ph;cxGeo={i0,n,padL,pw,W,bw,xOf};
+  const sp=LG.sp;
+  c.fillStyle='rgba(38,166,154,.10)';c.fillRect(padL,yOf(100),pw,yOf(sp)-yOf(100));
+  c.fillStyle='rgba(239,83,80,.10)';c.fillRect(padL,yOf(-sp),pw,yOf(-100)-yOf(-sp));
+  c.font='600 11px '+css('--f-display');c.textAlign='left';c.textBaseline='middle';c.lineWidth=1;
+  for(let v=-100;v<=100;v+=25){const y=Math.round(yOf(v))+.5;c.strokeStyle=v===0?'rgba(220,228,255,.55)':'rgba(255,255,255,.05)';c.beginPath();c.moveTo(padL,y);c.lineTo(padL+pw,y);c.stroke();
+    c.fillStyle='#8b95a5';c.fillText(v>0?'+'+v:v<0?'−'+(-v):'0',padL+pw+10,y)}
+  for(const v of [sp,-sp]){const y=Math.round(yOf(v))+.5;c.strokeStyle=v>0?'rgba(38,166,154,.75)':'rgba(239,83,80,.75)';c.setLineDash([4,4]);c.beginPath();c.moveTo(padL,y);c.lineTo(padL+pw,y);c.stroke();c.setLineDash([])}
+  c.fillStyle='#7d8796';c.font='700 10px '+css('--f-mono');c.textBaseline='top';c.fillText('COMMERCIALS − KLEINANLEGER · PUNKTE',padL+4,6);
+  c.textAlign='center';c.font='500 11px '+css('--f-display');c.fillStyle='#7d8796';let last=-1e9;
+  for(let i=i0;i<N2;i++){const m=+d[i].slice(5,7),pm=i>0?+d[i-1].slice(5,7):m,y=d[i].slice(2,4);let lab=null;
+    if(n<=160){if(m!==pm&&(m-1)%3===0)lab=MNDE[m-1]+' '+y}else if(m!==pm&&m===1)lab=d[i].slice(0,4);
+    if(lab){const x=padL+(i-i0)*bw;if(x-last>50){c.fillText(lab,x,padT+ph+9);last=x}}}
+  const D6=[],D36=[];for(let i=0;i<N2;i++){D6.push(cxDiff(C0,26,i));D36.push(cxDiff(C0,156,i))}
+  const line=(arr,col,w,dash)=>{c.strokeStyle=col;c.lineWidth=w;c.lineJoin='round';c.setLineDash(dash||[]);c.beginPath();let on=false;for(let i=i0;i<N2;i++){const v=arr[i];if(!isFinite(v)){on=false;continue}const x=xOf(i),y=yOf(v);on?c.lineTo(x,y):c.moveTo(x,y);on=true}c.stroke();c.setLineDash([])};
+  line(D36,CXD36,1.8,[6,3]);line(D6,CXD6,2.4);
+  const tag=(v,col,dy,ink)=>{if(!isFinite(v))return;const y=Math.max(padT+9,Math.min(padT+ph-9,yOf(v)+dy)),txt=cxS(v);c.font='700 11px '+css('--f-mono');const w=c.measureText(txt).width+14,x=padL+pw-w-2;
+    c.fillStyle=col;c.fillRect(x,y-9,w,18);c.fillStyle=ink;c.textAlign='left';c.textBaseline='middle';c.fillText(txt,x+7,y+.5)};
+  const v6=D6[N2-1],v36=D36[N2-1],y6=yOf(v6),y36=yOf(v36),gap=isFinite(v36)&&Math.abs(y6-y36)<22?(22-Math.abs(y6-y36))/2:0;
+  tag(v36,CXD36,y36>=y6?gap:-gap,'#0d1117');tag(v6,CXD6,y6>y36?gap:-gap,'#06121c');
+  if(hk!=null){const x=Math.round(xOf(hk))+.5;c.strokeStyle='rgba(220,228,255,.5)';c.lineWidth=1;c.setLineDash([3,3]);c.beginPath();c.moveTo(x,padT);c.lineTo(x,padT+ph);c.stroke();c.setLineDash([]);
+    for(const [arr,col] of [[D6,CXD6],[D36,CXD36]]){if(!isFinite(arr[hk]))continue;c.fillStyle=col;c.strokeStyle='#0e131a';c.lineWidth=2;c.beginPath();c.arc(xOf(hk),yOf(arr[hk]),4,0,7);c.fill();c.stroke()}}}
+function drawCxAny(hk){CX.v==='diff'?drawCxDiff(hk):drawCx(hk)}
 function drawCx(hk){const cv=$('cxCv');const {c,W,H}=setupCanvas(cv);if(W<10)return;
   const T=COT[CX.c],d=T.d,N2=d.length,n=Math.min(N2,CX.r),i0=N2-n;
   const padL=16,padR=58,padT=24,padB=26,pw=W-padL-padR,ph=H-padT-padB;
@@ -2331,6 +2385,13 @@ function drawCx(hk){const cv=$('cxCv');const {c,W,H}=setupCanvas(cv);if(W<10)ret
   if(hk!=null){const x=Math.round(xOf(hk))+.5;c.strokeStyle='rgba(220,228,255,.5)';c.lineWidth=1;c.setLineDash([3,3]);c.beginPath();c.moveTo(x,padT);c.lineTo(x,padT+ph);c.stroke();c.setLineDash([]);
     for(const [arr,col] of [[T.c,CY],[T.r,RD]]){c.fillStyle=col;c.strokeStyle='#0e131a';c.lineWidth=2;c.beginPath();c.arc(xOf(hk),yOf(arr[hk]),4,0,7);c.fill();c.stroke()}}}
 function renderCxMain(){const c=CX.c;
+  $('cxV').querySelectorAll('button').forEach(b=>{b.classList.toggle('on',b.dataset.k===CX.v);b.setAttribute('aria-pressed',String(b.dataset.k===CX.v))});
+  $('cxR').querySelectorAll('button').forEach(b=>{b.classList.toggle('on',+b.dataset.k===CX.r);b.setAttribute('aria-pressed',String(+b.dataset.k===CX.r))});
+  if(CX.v==='diff'){const i=COT[c].d.length-1,d6=cxDiff(c,26,i),d36=cxDiff(c,156,i);
+    $('cxTtl').textContent=`${c} · Commercials − Kleinanleger · 6M ${cxS(d6)} · 36M ${cxS(d36)}`;
+    const tv=CXTV[c];$('cxTv').href='https://www.tradingview.com/chart/?symbol='+encodeURIComponent(tv[0]);$('cxTv').textContent='In TradingView öffnen · '+tv[1]+' ↗';
+    $('cxLg').innerHTML=`<span><i style="background:${CXD6}"></i>Differenz 6M (26 Wochen, Standard)</span><span><i style="background:${CXD36}"></i>Differenz 36M (156 Wochen, gestrichelt)</span><span><i class="sq" style="background:rgba(38,166,154,.45)"></i>≥ +${LG.sp} Long</span><span><i class="sq" style="background:rgba(239,83,80,.45)"></i>≤ −${LG.sp} Short</span>`;
+    drawCxDiff();return}
   $('cxTtl').textContent=`${c} · Netto in Kontrakten · ${CX.r} Wochen`;
   const tv=CXTV[c];$('cxTv').href='https://www.tradingview.com/chart/?symbol='+encodeURIComponent(tv[0]);$('cxTv').textContent='In TradingView öffnen · '+tv[1]+' ↗';
   $('cxLg').innerHTML=`<span><i style="background:#29b6f6"></i>Commercials (Absicherer und Banken)</span><span><i style="background:#ef5350"></i>Kleinanleger</span><span><i class="sq" style="background:rgba(180,195,215,.28)"></i>Hell = Commercials und Kleinanleger gegeneinander</span><span><i class="sq" style="background:rgba(201,162,39,.5)"></i>Hinterlegt = Commercials im Extrem (½ Jahr)</span>`;
@@ -2361,6 +2422,7 @@ function cxInsight(c){const T=COT[c],i=T.d.length-1,s=cxSt(c,i);let h,s1;
   let x=`<h5>${h}</h5><div class="s1">${s1}</div>`;
   if(s.opp)x+=`<p><span class="em">⇄ Gegensatz-Extrem:</span> COT-Index Commercials <b>${s.a}</b> · Kleinanleger <b>${s.b}</b> (½ Jahr) — beide gegenseitig im Extrem.</p>`;
   else x+=`<p>COT-Index Commercials <b>${s.a}</b> · Kleinanleger <b>${s.b}</b> (½ Jahr).</p>`;
+  x+=`<p>Differenz Commercials − Kleinanleger: 6M <b>${cxS(cxDiff(c,26,i))}</b> · 36M <b>${cxS(cxDiff(c,156,i))}</b> Punkte (Long ab +${LG.sp}, Short ab −${LG.sp}).</p>`;
   const lr=v=>v>0?'long':v<0?'short':'flat';
   x+=s.against?`<p>Commercials und Kleinanleger gegeneinander: Commercials ${lr(T.c[i])}, Kleinanleger ${lr(T.r[i])}.</p>`:`<p>Commercials und Kleinanleger auf derselben Seite: Commercials ${lr(T.c[i])}, Kleinanleger ${lr(T.r[i])}.</p>`;
   let cond=null,lab='';
@@ -2372,15 +2434,21 @@ function cxInsight(c){const T=COT[c],i=T.d.length-1,s=cxSt(c,i);let h,s1;
 function renderCx(){renderCxTiles();renderCxMain();renderCxWho()}
 {const cv=$('cxCv'),tip=$('cxTip');
   cv.addEventListener('pointermove',ev=>{if(!cxGeo)return;const g=cxGeo,r=cv.getBoundingClientRect(),x=ev.clientX-r.left;const k=Math.max(g.i0,Math.min(g.i0+g.n-1,g.i0+Math.floor((x-g.padL)/g.bw)));
-    const T=COT[CX.c],s=cxSt(CX.c,k);drawCx(k);
+    const T=COT[CX.c],s=cxSt(CX.c,k);
+    if(CX.v==='diff'){drawCxDiff(k);const f=(L)=>{const a=Math.round(legIdx(CX.c,'c',L)[k]),b=Math.round(legIdx(CX.c,'r',L)[k]),v=cxDiff(CX.c,L,k);return isFinite(v)?`${cxS(v)} <span style="color:var(--muted)">(${a} − ${b})</span>`:'–'};
+      tip.innerHTML=`<div class="lbl">${deDow(T.d[k])} ${deDate(T.d[k])}</div><div class="r"><span><i style="background:${CXD6}"></i>6M</span><span>${f(26)}</span></div><div class="r"><span><i style="background:${CXD36}"></i>36M</span><span>${f(156)}</span></div>`;
+      tip.hidden=false;const w=tip.offsetWidth;let left=x+14;if(left+w>g.W)left=x-w-14;tip.style.left=Math.max(0,left)+'px';tip.style.top='8px';return}
+    drawCx(k);
     tip.innerHTML=`<div class="lbl">${deDow(T.d[k])} ${deDate(T.d[k])}</div><div class="r"><span><i style="background:#29b6f6"></i>Commercials</span><span>${cxK(T.c[k])} · Index ${isFinite(s.a)?s.a:'–'}</span></div><div class="r"><span><i style="background:#ef5350"></i>Kleinanleger</span><span>${cxK(T.r[k])} · Index ${isFinite(s.b)?s.b:'–'}</span></div>`+(T.oi&&T.oi[k]!=null?`<div class="r"><span>Open Interest</span><span>${T.oi[k].toLocaleString('de-DE')}</span></div>`:'')+(s.opp?'<div class="r"><span style="color:#f5cf3f">⇄ Gegensatz-Extrem</span><span></span></div>':s.ext?'<div class="r"><span style="color:#f5cf3f">Commercials im Extrem</span><span></span></div>':'');
     tip.hidden=false;const w=tip.offsetWidth;let left=x+14;if(left+w>g.W)left=x-w-14;tip.style.left=Math.max(0,left)+'px';tip.style.top='8px'});
-  cv.addEventListener('pointerleave',()=>{tip.hidden=true;drawCx()});}
+  cv.addEventListener('pointerleave',()=>{tip.hidden=true;drawCxAny()});}
+$('cxV').querySelectorAll('button').forEach(b=>b.onclick=()=>{CX.v=b.dataset.k;renderCxMain();persist()});
+$('cxR').querySelectorAll('button').forEach(b=>b.onclick=()=>{CX.r=+b.dataset.k;renderCxMain();persist()});
 document.addEventListener('keydown',ev=>{if(st.tab!=='cot'||ev.ctrlKey||ev.metaKey||ev.altKey||/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;
   if(ev.key==='t'||ev.key==='T'){ev.preventDefault();window.open($('cxTv').href,'_blank','noopener')}
   const k=CXO.indexOf(CX.c);if(ev.key==='ArrowRight'&&document.activeElement.closest&&document.activeElement.closest('#cxTiles')){CX.c=CXO[(k+1)%CXO.length];renderCotView();$('cxTiles').querySelector('.on').focus()}
   if(ev.key==='ArrowLeft'&&document.activeElement.closest&&document.activeElement.closest('#cxTiles')){CX.c=CXO[(k+CXO.length-1)%CXO.length];renderCotView();$('cxTiles').querySelector('.on').focus()}});
-new ResizeObserver(()=>{if(st.tab==='cot')drawCx()}).observe($('cxMain'));
+new ResizeObserver(()=>{if(st.tab==='cot')drawCxAny()}).observe($('cxMain'));
 function renderCotView(){
   if(st.tab!=='cot')return;
   document.body.classList.remove('short');
@@ -2390,7 +2458,8 @@ function renderCotView(){
 $('cmtext').innerHTML=`<p><b>Daten.</b> CFTC Commitments of Traders, nur Futures, für die CME-Futures auf Euro, Pfund, Yen, Franken, Kanada-, Australien- und Neuseeland-Dollar sowie den ICE-Dollar-Index. Stand jeweils Dienstag, veröffentlicht am Freitag, jede Nacht neu geladen. Netto = Long minus Short in Kontrakten.</p>
 <p><b>Gruppen.</b> Commercials = Absicherer und Banken (Legacy-Bericht). Kleinanleger = Positionen unter der Meldeschwelle der CFTC. Händlerbanken (Dealer), Asset Manager (Fonds, Versicherer) und Hedgefonds (Leveraged Funds) aus dem TFF-Bericht.</p>
 <p><b>COT-Index.</b> (Netto-Position − tiefster Wert im Zeitraum) ÷ (höchster − tiefster) × 100, über 26 Wochen (½ Jahr). 100 = so long wie nie im halben Jahr, 0 = so short wie nie. Extrem: ≤ 20 oder ≥ 80. Gegensatz: Commercials und Kleinanleger an entgegengesetzten Extremen.</p>
-<p><b>Chart.</b> Netto-Kontrakte von Commercials und Kleinanlegern. Hell = beide auf entgegengesetzten Seiten (einer netto long, der andere netto short). Hinterlegt = Commercials-Index im Extrem.</p>
+<p><b>Differenz.</b> COT-Index Commercials minus COT-Index Kleinanleger in Punkten (−100 bis +100), für 26 Wochen (6M, Standard) und 156 Wochen (36M). Long ab der Schwelle „Spread“ (Standard +60), Short ab −60; die Kachel-Farbe und das Long/Short-Label folgen der 6M-Differenz. Das ist dieselbe Regel wie im Legacy-Index und in COT × Saisonalität.</p>
+<p><b>Chart.</b> Ansicht „Index-Differenz“: beide Differenzen über die Zeit mit den Schwellen. Ansicht „Netto-Kontrakte“: Netto-Kontrakte von Commercials und Kleinanlegern. Hell = beide auf entgegengesetzten Seiten (einer netto long, der andere netto short). Hinterlegt = Commercials-Index im Extrem.</p>
 <p><b>Was danach passierte</b> (im Textfeld bei einem Extrem): jede getrennte Phase derselben Lage seit Beginn der Daten; Einstieg zum Freitags-Schluss nach dem Bericht, Währung gegen USD (USD: gegen die 7 anderen), 4 und 8 Wochen später. Beschreibung der Vergangenheit, keine Prognose.</p>`;
 /* ================= COT SIGNALS VIEW =================
    Weekly LONG/SHORT calls of the COT FX model (cot_engine.py). The nightly update computes everything and embeds it
